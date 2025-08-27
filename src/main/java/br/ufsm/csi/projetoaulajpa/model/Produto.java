@@ -1,9 +1,15 @@
 package br.ufsm.csi.projetoaulajpa.model;
 
+import jakarta.persistence.*;
+
 import java.util.Objects;
 
+@Entity
 public class Produto {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false, length = 120)
     private String nome;
     private Double preco;
     private Integer estoque;

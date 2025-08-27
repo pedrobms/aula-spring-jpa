@@ -1,6 +1,7 @@
 package br.ufsm.csi.projetoaulajpa.service;
 
 import br.ufsm.csi.projetoaulajpa.model.Produto;
+import br.ufsm.csi.projetoaulajpa.repository.ProdutoRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -12,37 +13,38 @@ public class ProdutoService {
     private final Map<Long, Produto> db = new ConcurrentHashMap<>();
     private final AtomicLong sequence = new AtomicLong(0);
 
-    public ProdutoService() {
-        seedMock();
+    private final ProdutoRepository produtoRepository;
+
+    public ProdutoService(ProdutoRepository produtoRepository) {
+        this.produtoRepository = produtoRepository;
     }
 
     public Produto criar(Produto produto) {
-        Long id = sequence.incrementAndGet();
-        produto.setId(id);
-        db.put(id, produto);
-        return produto;
+        return produtoRepository.save(produto);
     }
 
     public List<Produto> listarTodos() {
-        return new ArrayList<>(db.values());
+        return produtoRepository.findAll();
     }
 
     public Produto buscarPorId(Long id) {
-        return db.get(id);
+        return produtoRepository.findById(id).orElse(null);
     }
 
     public Produto atualizar(Long id, Produto dados) {
-        Produto existente = db.get(id);
-        if (existente == null) return null;
-
-        if (dados.getNome() != null) existente.setNome(dados.getNome());
-        if (dados.getPreco() != null) existente.setPreco(dados.getPreco());
-        if (dados.getEstoque() != null) existente.setEstoque(dados.getEstoque());
-        return existente;
+        Optional<Produto> optionalProduto = produtoRepository.findById(id);
+        if (optionalProduto.isPresent()) {
+            Produto produto = optionalProduto.get();
+            produto.setNome(dados.getNome());
+            produto.setPreco(dados.getPreco());
+            produto.setEstoque(dados.getEstoque());
+            return produtoRepository.save(produto);
+        }
+        return null;
     }
 
     public void deletar(Long id) {
-        db.remove(id);
+        produtoRepository.deleteById(id);
     }
 
     private void seedMock() {
